@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ORIXPAY Extension Settings</title>
+<style>
+  body { max-width: 460px; margin: 40px auto; padding: 20px; font-family: system-ui, sans-serif; color: #09090b; }
+  h2 { margin-top: 0; }
+  label { display: block; font-size: 12px; font-weight: 600; margin: 14px 0 6px; }
+  input { width: 100%; padding: 9px 12px; border: 1px solid #d4d4d8; border-radius: 8px; font-size: 13px; box-sizing: border-box; }
+  button { margin-top: 16px; padding: 10px 18px; border: 0; border-radius: 8px; background: #000; color: #fff; font-weight: 600; cursor: pointer; }
+  #msg { margin-top: 12px; font-size: 13px; }
+</style>
+</head>
+<body>
+  <h2>ORIXPAY Gateway / VPS Configuration</h2>
+  <p style="font-size:13px;color:#52525b;">Point this extension to any ORIXPAY gateway server (your VPS domain or local host).</p>
+  <label>Gateway Host URL (where ORIXPAY is hosted)</label>
+  <input id="host" placeholder="https://pay.yourdomain.com">
+  <label>Merchant Public Key (oxpk_live_... or oxpk_test_...)</label>
+  <input id="key" placeholder="oxpk_live_...">
+  <div style="display:flex;gap:10px;">
+    <button id="saveBtn">Save Settings</button>
+    <button id="testBtn" style="background:#fff;color:#000;border:1px solid #d4d4d8;">Test VPS Connection</button>
+  </div>
+  <div id="msg"></div>
+  <script src="options.js"></script>
+</body>
+</html>

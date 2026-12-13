@@ -1,0 +1,15 @@
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+vendor/
+composer.lock
+.env
+.env.*
+!*.example
+!vps-website-kit/.env.vps.example
+*.log
+*.zip
+.DS_Store
+Thumbs.db

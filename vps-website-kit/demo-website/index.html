@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORIXPAY External Website Demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #fafafa; }
+  .card { background: #fff; border: 1px solid #e4e4e7; border-radius: 14px; padding: 28px; max-width: 400px; width: 92%; text-align: center; }
+  select { width: 100%; height: 38px; border: 1px solid #d4d4d8; border-radius: 8px; padding: 0 10px; margin-bottom: 12px; font-size: 13px; }
+  .btn { background: #000; color: #fff; border: 0; border-radius: 9px; padding: 12px 20px; font-weight: 600; font-size: 14px; cursor: pointer; width: 100%; }
+  #out { margin-top: 14px; font-size: 13px; color: #52525b; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h2>External Store Demo</h2>
+    <p style="font-size:13px;color:#52525b;">Gateway: <code>https://pay.yourdomain.com</code></p>
+    <label style="display:block;text-align:left;font-size:12px;font-weight:600;margin-bottom:4px;">QR Active Time</label>
+    <select id="demo-exp">
+      <option value="5">5 minutes (Default)</option>
+      <option value="10">10 minutes</option>
+      <option value="15">15 minutes</option>
+      <option value="30">30 minutes</option>
+      <option value="60">1 hour</option>
+    </select>
+    <button class="btn" onclick="startPay()">Pay ₹1.00 via UPI / FamApp</button>
+    <div id="out">Click above to open ORIXPAY Checkout modal.</div>
+  </div>
+
+  <script src="./orixpay-browser.js" data-key="oxpk_live_YOUR_PUBLIC_KEY" data-base-url="https://pay.yourdomain.com" data-expiry-minutes="5"></script>
+  <script>
+    document.getElementById('demo-exp').value = String(5);
+    function startPay() {
+      OrixPay.checkout({
+        amount: 1,
+        description: 'Demo Store Item',
+        expires_in_minutes: Number(document.getElementById('demo-exp').value) || 5,
+        onSuccess: function (p) { document.getElementById('out').innerHTML = '<strong style="color:#16a34a;">Payment Verified! UTR: ' + (p.utr || 'Confirmed') + '</strong>'; },
+        onFailure: function (err) { document.getElementById('out').innerHTML = '<strong style="color:#dc2626;">' + ((err && err.message) || 'Payment failed') + '</strong>'; }
+      });
+    }
+  </script>
+</body>
+</html>

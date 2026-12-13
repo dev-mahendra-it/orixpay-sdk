@@ -1,0 +1,29 @@
+{
+  "name": "orixpay-sdk",
+  "version": "2.0.0",
+  "description": "Official ORIXPAY UPI & FamApp Payment Gateway SDK suite for Node.js, Browser, Python, PHP, Chrome Extension, WooCommerce, and VPS integrations.",
+  "main": "node/orixpay-node.js",
+  "files": [
+    "node/",
+    "browser/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "orixpay",
+    "upi",
+    "fampay",
+    "famapp",
+    "payment-gateway",
+    "sdk",
+    "webhooks"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dev-mahendra-it/orixpay-sdk.git"
+  },
+  "license": "MIT"
+}

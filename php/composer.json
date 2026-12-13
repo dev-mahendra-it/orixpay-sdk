@@ -1,0 +1,16 @@
+{
+  "name": "orixpay/sdk",
+  "description": "Official PHP SDK for ORIXPAY UPI & FamApp Payment Gateway",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=7.4",
+    "ext-curl": "*",
+    "ext-json": "*"
+  },
+  "autoload": {
+    "files": [
+      "OrixPay.php"
+    ]
+  }
+}
