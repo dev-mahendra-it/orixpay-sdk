@@ -1,0 +1,45 @@
+name: Publish ORIXPAY SDK Packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  verify-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 with GitHub Packages registry
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@dev-mahendra-it'
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run SDK checks
+        run: |
+          node --check node/orixpay-node.js
+          node --check node/index.js
+          node --check node/example.js
+          node --check browser/orixpay-browser.js
+          node --check chrome-extension/popup.js
+          node --check chrome-extension/options.js
+          node -e "const assert=require('assert'),crypto=require('crypto'),O=require('.');assert.throws(()=>new O('bad'),/oxsk_/);const s=crypto.createHmac('sha256','whsec').update('1.{}').digest('hex');assert.strictEqual(O.verifyWebhookSignature('{}','sha256='+s,'1','whsec'),true);"
+          python3 -m py_compile python/orixpay.py python/example.py
+
+      - name: Publish @dev-mahendra-it/orixpay-sdk to GitHub Packages
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

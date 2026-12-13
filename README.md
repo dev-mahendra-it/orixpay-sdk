@@ -70,14 +70,18 @@ See [`browser/example.html`](browser/example.html).
 
 ### Node.js SDK (`node >= 18`)
 
-Install directly from GitHub or copy [`node/orixpay-node.js`](node/orixpay-node.js):
+Install from **GitHub Packages** or directly from GitHub:
 
 ```bash
+# Option A: From GitHub Packages (set once in .npmrc: @dev-mahendra-it:registry=https://npm.pkg.github.com)
+npm install @dev-mahendra-it/orixpay-sdk
+
+# Option B: Direct git install
 npm install github:dev-mahendra-it/orixpay-sdk
 ```
 
 ```js
-const OrixPay = require('orixpay-sdk'); // or require('./node/orixpay-node')
+const OrixPay = require('@dev-mahendra-it/orixpay-sdk'); // or require('./node/orixpay-node')
 
 const orix = new OrixPay(process.env.ORIXPAY_SECRET_KEY, {
   baseUrl: 'https://YOUR_GATEWAY_HOST'
