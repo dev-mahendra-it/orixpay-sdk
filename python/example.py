@@ -23,9 +23,10 @@ def main():
     )
     print("Checkout Response:", payment)
 
-    # 2. Fetch payment details
+    # 2. Fetch payment details & wallet balance
     if payment.get("id"):
         print("Payment Status:", client.get_payment(payment["id"]))
+    print("Wallet Balance:", client.get_wallet_balance())
 
     # 3. Verify webhook signature
     is_valid = OrixPay.verify_webhook_signature(

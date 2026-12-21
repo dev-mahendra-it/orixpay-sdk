@@ -1,5 +1,5 @@
 /**
- * ORIXPAY Browser Widget & Checkout SDK v2.0
+ * ORIXPAY Browser Widget & Checkout SDK v2.1.0
  * Works on any website and connects to your ORIXPAY Gateway / VPS URL.
  *
  * Quick Embed:
@@ -245,6 +245,29 @@
         if (onFailure) onFailure(e);
         throw e;
       }
+    },
+
+    async getStatus(token) {
+      if (!token) throw new Error('Checkout token is required');
+      const res = await fetch(this.config.baseUrl + '/api/payment-status/' + encodeURIComponent(token));
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to read status');
+      return data;
+    },
+
+    async verifyUtr(token, utr) {
+      if (!token || !utr) throw new Error('Checkout token and UTR are required');
+      const res = await fetch(this.config.baseUrl + '/api/checkout/' + encodeURIComponent(token) + '/verify-utr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ utr: String(utr).trim() })
+      });
+      const data = await res.json();
+      if (!res.ok && res.status !== 202 && res.status !== 409) throw new Error(data.error || 'UTR verification failed');
+      if (data && data.verified) {
+        global.dispatchEvent(new CustomEvent('orixpay:success', { detail: data }));
+      }
+      return data;
     }
   };
 

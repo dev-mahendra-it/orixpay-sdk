@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: ORIXPAY UPI & FamApp Payment Gateway
- * Description: Accept direct UPI & FamApp verified payments on WooCommerce via your ORIXPAY Gateway (https://pay.yourdomain.com).
- * Version: 2.0.0
+ * Description: Accept verified UPI & FamApp payments on WooCommerce via your ORIXPAY Gateway (https://pay.yourdomain.com). Supports Direct UPI and Managed Autopay plans.
+ * Version: 2.1.0
  * Author: ORIXPAY
  */
 if (!defined('ABSPATH')) exit;

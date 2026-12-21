@@ -11,7 +11,8 @@ You can give this exact file directly to any AI coding assistant (AntiGem, Curso
 - **Public Key:** `oxpk_live_YOUR_PUBLIC_KEY`
 - **Secret Key (Backend only):** `oxsk_live_...` or `oxsk_test_...` (from Dashboard -> API Keys)
 - **QR Active Time (Expiry):** `5 minutes` (Default is 5 minutes when omitted; customizable via `expires_in_minutes`)
-- **Supported Payments:** Direct UPI, QR Code, FamApp / Yes Bank automated verification
+- **Settlement Modes:** Direct UPI (`direct`) or Admin-Collected Managed Autopay (`admin` with merchant wallet & withdrawals)
+- **Supported Payments:** Direct UPI, QR Code, FamApp / Yes Bank automated verification + expired-QR UTR lookup
 
 ---
 
@@ -96,21 +97,40 @@ Response:
 
 ### Check Payment Status (`GET https://pay.yourdomain.com/api/v1/payments/:id` or `GET https://pay.yourdomain.com/api/payment-status/:token`)
 
-Always check `status === "success"` on your backend before marking an order paid.
+Always check `status === "success"` on your backend before marking an order paid. Responses also include `settlement_mode` (`"direct"` or `"admin"`).
 
-### Verify Webhook Signature (Node.js)
+### Verify Payment Using UTR (`POST https://pay.yourdomain.com/api/v1/payments/:token/verify-utr`)
 
-ORIXPAY sends `POST` webhooks with headers `X-ORIXPAY-Signature: sha256=<hex>` and `X-ORIXPAY-Timestamp`.
+If a customer paid after QR timeout, verify using their 12-digit UTR / FamApp transaction reference:
 
 ```js
-const crypto = require('crypto');
+const result = await orix.verifyByUtr('CHECKOUT_TOKEN', '634020991122');
+if (result.verified) console.log('Confirmed!', result.payment);
+```
 
-function isValidOrixPayWebhook(rawBody, signature, timestamp, webhookSecret) {
-  const expected = 'sha256=' + crypto
-    .createHmac('sha256', webhookSecret)
-    .update(timestamp + '.' + rawBody)
-    .digest('hex');
-  return signature === expected;
+### Check Admin Autopay Wallet Balance (`GET https://pay.yourdomain.com/api/v1/wallet`)
+
+For merchants subscribed to an Admin-Collected plan (`settlement_mode: "admin"`):
+
+```js
+const wallet = await orix.getWalletBalance();
+console.log('Available balance:', wallet.data.available_balance);
+```
+
+### Verify Webhook Signature & Events (Node.js)
+
+ORIXPAY sends signed `POST` webhooks with headers `X-ORIXPAY-Signature: sha256=<hex>`, `X-ORIXPAY-Timestamp`, and `X-ORIXPAY-Event`.
+Supported events: `payment.success`, `payment.failed`, `payment.manual_review`, `withdrawal.requested`, `withdrawal.processing`, `withdrawal.paid`, `withdrawal.rejected`.
+
+```js
+const OrixPay = require('./orixpay-node');
+
+// Verifies HMAC-SHA256 signature and returns parsed JSON event object:
+const event = OrixPay.parseWebhookEvent(rawBody, signature, timestamp, webhookSecret);
+if (event.event === 'payment.success') {
+  console.log('Paid UTR:', event.data.utr);
+} else if (event.event === 'withdrawal.paid') {
+  console.log('Payout UTR:', event.data.payout_reference);
 }
 ```
 

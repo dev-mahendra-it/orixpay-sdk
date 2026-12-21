@@ -49,6 +49,37 @@ document.getElementById('genBtn').onclick = async () => {
     document.getElementById('qrImg').style.opacity = '1';
     document.getElementById('resBox').style.display = 'block';
     document.getElementById('statusTag').className = 'status pend';
+    document.getElementById('settleTag').textContent = data.settlement_mode === 'admin' ? 'Admin Autopay (Wallet Credit)' : 'Direct UPI Settlement';
+    document.getElementById('utrBox').style.display = 'none';
+    document.getElementById('utrIn').value = '';
+
+    document.getElementById('verifyUtrBtn').onclick = async () => {
+      const utr = document.getElementById('utrIn').value.trim();
+      if (!utr) return;
+      try {
+        const vr = await fetch(cfg.host + '/api/checkout/' + encodeURIComponent(data.token) + '/verify-utr', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ utr })
+        });
+        const vj = await vr.json();
+        if (vj.verified) {
+          if (pollTimer) clearInterval(pollTimer);
+          if (cdTimer) clearInterval(cdTimer);
+          document.getElementById('statusTag').className = 'status ok';
+          document.getElementById('statusTag').style.background = '';
+          document.getElementById('statusTag').style.color = '';
+          document.getElementById('statusTag').textContent = 'Paid · UTR: ' + (vj.payment?.utr || utr);
+          document.getElementById('utrBox').style.display = 'none';
+        } else {
+          errEl.textContent = vj.message || vj.error || 'UTR not matched yet — try again shortly';
+          errEl.style.display = 'block';
+        }
+      } catch (ex) {
+        errEl.textContent = ex.message;
+        errEl.style.display = 'block';
+      }
+    };
 
     if (cdTimer) clearInterval(cdTimer);
     const updCd = () => {
@@ -63,6 +94,7 @@ document.getElementById('genBtn').onclick = async () => {
         document.getElementById('statusTag').style.color = '#991b1b';
         document.getElementById('statusTag').textContent = 'QR Expired';
         document.getElementById('qrImg').style.opacity = '0.25';
+        document.getElementById('utrBox').style.display = 'block';
       } else {
         document.getElementById('statusTag').textContent = 'Waiting · ' + mm + ':' + ss + ' left';
       }
@@ -82,10 +114,16 @@ document.getElementById('genBtn').onclick = async () => {
           clearInterval(pollTimer); clearInterval(cdTimer);
           document.getElementById('statusTag').className = 'status ok';
           document.getElementById('statusTag').textContent = 'Paid · UTR: ' + (st.utr || 'Verified');
+          document.getElementById('utrBox').style.display = 'none';
+        } else if (st.status === 'manual_review') {
+          clearInterval(pollTimer); clearInterval(cdTimer);
+          document.getElementById('statusTag').className = 'status pend';
+          document.getElementById('statusTag').textContent = 'Under Review · Check Dashboard';
         } else if (st.status === 'expired' || st.expired) {
           clearInterval(pollTimer); clearInterval(cdTimer);
           document.getElementById('statusTag').textContent = 'QR Expired';
           document.getElementById('qrImg').style.opacity = '0.25';
+          document.getElementById('utrBox').style.display = 'block';
         }
       } catch (_) {}
     }, 3000);

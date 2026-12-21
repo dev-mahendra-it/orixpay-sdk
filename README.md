@@ -94,9 +94,12 @@ const payment = await orix.createPayment({
   expires_in_minutes: 5
 });
 
-console.log(payment.checkout_url);
+console.log(payment.checkout_url, 'settlement_mode:', payment.settlement_mode);
 const status = await orix.getPayment(payment.id);
 const recent = await orix.listPayments(25);
+const wallet = await orix.getWalletBalance();
+// Fallback UTR verification if needed:
+// const verified = await orix.verifyByUtr(payment.token, '634020991122');
 ```
 
 See [`node/example.js`](node/example.js).
@@ -149,17 +152,18 @@ See [`php/example.php`](php/example.php).
 
 ---
 
-## 2. Webhook Signature Verification
+## 2. Webhook Signature Verification & Withdrawal Events
 
 ORIXPAY delivers signed `POST` webhooks with headers:
 - `X-ORIXPAY-Signature: sha256=<hex>`
 - `X-ORIXPAY-Timestamp: <unix_ms_or_seconds>`
+- `X-ORIXPAY-Event: payment.success | payment.failed | payment.manual_review | withdrawal.requested | withdrawal.processing | withdrawal.paid | withdrawal.rejected`
 
 Always compute the HMAC-SHA256 digest over `` `${timestamp}.${rawBody}` `` using constant-time comparison before fulfilling orders:
 
-- **Node.js:** `OrixPay.verifyWebhookSignature(rawBody, signatureHeader, timestampHeader, webhookSecret)`
-- **Python:** `OrixPay.verify_webhook_signature(raw_body, signature_header, timestamp_header, webhook_secret)`
-- **PHP:** `OrixPay::verify_webhook_signature($raw_body, $signature_header, $timestamp_header, $webhook_secret)`
+- **Node.js:** `OrixPay.verifyWebhookSignature(rawBody, signatureHeader, timestampHeader, webhookSecret)` or `OrixPay.parseWebhookEvent(...)`
+- **Python:** `OrixPay.verify_webhook_signature(...)` or `OrixPay.parse_webhook_event(...)`
+- **PHP:** `OrixPay::verify_webhook_signature(...)` or `OrixPay::parse_webhook_event(...)`
 
 ---
 

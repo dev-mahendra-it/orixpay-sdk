@@ -23,11 +23,12 @@ async function main() {
   const status = await orix.getPayment(payment.id);
   console.log('Payment Status:', status);
 
-  // 3. List recent payments
+  // 3. List recent payments & wallet balance
   const list = await orix.listPayments(10);
   console.log('Recent Payments Count:', Array.isArray(list.data) ? list.data.length : list);
+  console.log('Wallet Balance:', await orix.getWalletBalance().catch(() => null));
 
-  // 4. Verify incoming webhook HMAC-SHA256 signature
+  // 4. Verify & parse incoming webhook payload (payment.* & withdrawal.*)
   const sampleRawBody = JSON.stringify({ event: 'payment.success', data: { order_id: 'ORD_101' } });
   const isValid = OrixPay.verifyWebhookSignature(
     sampleRawBody,

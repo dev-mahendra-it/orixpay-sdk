@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ORIXPAY Gateway & FamApp UPI Connector",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Create verified ORIXPAY UPI / FamApp payment links & QR codes from any browser tab connected to your hosted gateway.",
   "permissions": [
     "storage",

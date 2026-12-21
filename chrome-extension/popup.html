@@ -48,8 +48,13 @@
 
   <div class="box" id="resBox">
     <div id="statusTag" class="status pend">Waiting for payment…</div>
+    <div id="settleTag" style="font-size:11px;color:#52525b;margin-top:4px;"></div>
     <img id="qrImg" alt="UPI QR">
     <input id="linkOut" readonly style="font-size:11px;margin-bottom:6px;background:#fff;">
+    <div id="utrBox" style="display:none;margin:8px 0;">
+      <input id="utrIn" placeholder="Already paid? Enter UTR / Txn ID" style="font-size:11.5px;margin-bottom:6px;">
+      <button class="sec" id="verifyUtrBtn" style="margin-top:0;">Verify Payment by UTR</button>
+    </div>
     <button class="sec" id="copyBtn">Copy Payment Link</button>
     <button class="sec" id="openBtn">Open Checkout Page</button>
   </div>

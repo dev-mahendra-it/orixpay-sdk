@@ -4,7 +4,7 @@ Host your ORIXPAY gateway once on any Ubuntu/Debian VPS and connect unlimited we
 
 ## 1. VPS Hosting Steps
 1. Upload the ORIXPAY folder to your VPS (e.g. `/var/www/orixpay`).
-2. Copy `.env.vps.example` to `.env` and update `APP_URL=https://pay.yourdomain.com`, `JWT_SECRET`, `ENC_KEY`.
+2. Copy `.env.vps.example` to `.env` and update `APP_URL=https://pay.yourdomain.com`, `JWT_SECRET`, `ENCRYPTION_KEY`.
 3. Run `bash vps-setup.sh` (uses PM2 to keep `server.js` running 24/7).
 4. Copy `nginx-orixpay.conf` to `/etc/nginx/sites-available/orixpay`, symlink to `sites-enabled`, reload Nginx, and enable HTTPS:
    `sudo certbot --nginx -d pay.yourdomain.com`

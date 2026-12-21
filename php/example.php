@@ -14,11 +14,12 @@ $orix = new OrixPay($secretKey, $baseUrl);
 $payment = $orix->create_payment(499, 'ORD_' . time(), 'Order #101', 5);
 print_r($payment);
 
-// 2. Fetch payment status by ID
+// 2. Fetch payment status & wallet balance
 if (!empty($payment['id'])) {
     $status = $orix->get_payment($payment['id']);
     print_r($status);
 }
+print_r($orix->get_wallet_balance());
 
 // 3. Verify incoming webhook signature
 $rawBody       = file_get_contents('php://input') ?: '{}';
